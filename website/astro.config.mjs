@@ -1,6 +1,5 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://localimap.com',
@@ -16,10 +15,4 @@ export default defineConfig({
     // One small stylesheet: inlining it saves a request and speeds up first paint.
     inlineStylesheets: 'always',
   },
-  integrations: [
-    sitemap({
-      filter: (page) => !page.includes('/404'),
-      changefreq: 'weekly',
-    }),
-  ],
 });

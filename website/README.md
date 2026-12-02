@@ -41,12 +41,13 @@ src/
   pages/guides/          SEO landing guides (one .astro file each)
   pages/contact.astro    contact page
   pages/llms.txt.ts      generates /llms.txt for AI search engines from consts.ts
+  pages/sitemap.xml.ts   generates /sitemap.xml from every page in src/pages
   components/ContactEmail.astro   "Show email address" button (address stored encoded), used on /contact/
   middleware.ts          dev-only trailing-slash redirect
   styles/global.css      the only stylesheet
 public/
   _headers, _redirects   Cloudflare Pages headers (security, caching, noindex on *.pages.dev) and short links
-  robots.txt             crawler rules; points to sitemap-index.xml (generated at build time)
+  robots.txt             crawler rules; points to /sitemap.xml
   og.jpg, icons          social preview and favicons (from ../assets)
 ```
 
@@ -82,7 +83,7 @@ Full steps in [`../docs/RELEASING.md`](../docs/RELEASING.md#website-localimapcom
 
 After the first deploy:
 
-- [ ] **Google Search Console**: add the `localimap.com` domain property (DNS TXT record in Cloudflare) and submit `https://localimap.com/sitemap-index.xml`.
+- [ ] **Google Search Console**: add the `localimap.com` domain property (DNS TXT record in Cloudflare) and submit `https://localimap.com/sitemap.xml`.
 - [ ] **Bing Webmaster Tools**: import from Search Console (Bing also powers DuckDuckGo and several AI search engines).
 - [ ] Check structured data with the [Rich Results Test](https://search.google.com/test/rich-results) and social cards with [opengraph.xyz](https://www.opengraph.xyz).
 - [ ] Run Lighthouse (aim for 100 on SEO and Best Practices; the site is static HTML with inline CSS).

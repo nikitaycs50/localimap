@@ -18,5 +18,7 @@
 /migrate/     /guides/migrate-email-between-providers/ 301
 /setup        /guides/mail-client-setup/ 301
 /setup/       /guides/mail-client-setup/ 301
+/sitemap-index.xml  /sitemap.xml 301
+/sitemap-0.xml      /sitemap.xml 301
 /contacts     /contact/ 301
 /contacts/    /contact/ 301

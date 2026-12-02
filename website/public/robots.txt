@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://localimap.com/sitemap-index.xml
+Sitemap: https://localimap.com/sitemap.xml
