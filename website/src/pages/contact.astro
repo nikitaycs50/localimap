@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactEmail from '../components/ContactEmail.astro';
+import { SITE } from '../consts';
+
+const title = 'Contact';
+const description = 'Get in touch about LocalIMAP: questions, feedback, press or partnerships. Bugs and feature requests go to GitHub.';
+
+const schema = [
+  {
+    '@type': 'ContactPage',
+    name: `Contact ${SITE.name}`,
+    description,
+    url: `${SITE.url}/contact/`,
+    about: { '@id': `${SITE.url}/#org` },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Contact', item: `${SITE.url}/contact/` },
+    ],
+  },
+];
+---
+
+<Base title={title} description={description} schema={schema}>
+  <header class="guide-head">
+    <div class="wrap narrow">
+      <nav class="crumbs small" aria-label="Breadcrumb"><a href="/">Home</a></nav>
+      <h1>Contact</h1>
+      <p class="lead">Questions, feedback, press or partnerships? We'd love to hear from you.</p>
+    </div>
+  </header>
+
+  <section class="section tight">
+    <div class="wrap narrow">
+      <div class="cards two contact-cards">
+        <article class="card">
+          <h2 class="h3">Email</h2>
+          <p>For general questions, feedback and press. We usually reply within a few days.</p>
+          <ContactEmail />
+        </article>
+        <article class="card">
+          <h2 class="h3">Bugs &amp; feature requests</h2>
+          <p>Please use GitHub, so others with the same question can find the answer.</p>
+          <a class="btn btn-ghost btn-sm" href={SITE.issues} rel="noopener">Open an issue on GitHub</a>
+        </article>
+      </div>
+
+      <div class="prose contact-notes">
+        <h2>Before you write</h2>
+        <ul>
+          <li>Setting up a mail client? The <a href="/guides/mail-client-setup/">mail client setup guide</a> covers Apple Mail, Thunderbird and Outlook, with troubleshooting.</li>
+          <li>Many common questions are answered in the <a href="/#faq">FAQ</a>.</li>
+          <li>Reporting a problem with a specific mail client? Include the client and version, <code>localimap --version</code>, and a protocol trace (<em>Settings → Protocol trace</em>, then the <em>Logs</em> tab).</li>
+          <li>Found a security issue? Please <a href={`${SITE.repo}/security/advisories/new`} rel="noopener">report it privately on GitHub</a> or by email, not in a public issue.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>

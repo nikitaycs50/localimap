@@ -1,0 +1,77 @@
+---
+// A faithful HTML rendering of the LocalIMAP terminal dashboard (TUI), so the
+// hero shows the real product without shipping a heavy screenshot. Panels are
+// padded programmatically so the box drawing always lines up.
+
+type Seg = [text: string, cls?: string];
+type Row = Seg[];
+
+const LEFT = 35; // inner width of the left panels
+const RIGHT = 54; // inner width of the right panels
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const len = (row: Row) => row.reduce((n, [t]) => n + [...t].length, 0);
+const render = (row: Row) => row.map(([t, c]) => (c ? `<span class="${c}">${esc(t)}</span>` : esc(t))).join('');
+const pad = (row: Row, width: number): string => render(row) + ' '.repeat(Math.max(0, width - len(row)));
+
+const top = (title: string, width: number) =>
+  `<span class="d">╭ </span><span class="c">${title}</span><span class="d"> ${'─'.repeat(width - title.length - 2)}╮</span>`;
+const bottom = (width: number) => `<span class="d">╰${'─'.repeat(width)}╯</span>`;
+const bar = '<span class="d">│</span>';
+
+function panels(lt: string, rt: string, left: Row[], right: Row[]): string[] {
+  const out = [top(lt, LEFT) + top(rt, RIGHT)];
+  const n = Math.max(left.length, right.length);
+  for (let i = 0; i < n; i++) {
+    out.push(`${bar} ${pad(left[i] ?? [], LEFT - 1)}${bar}${bar} ${pad(right[i] ?? [], RIGHT - 1)}${bar}`);
+  }
+  out.push(bottom(LEFT) + bottom(RIGHT));
+  return out;
+}
+
+const kv = (k: string, v: string): Row => [[k.padEnd(10), 'd'], [v]];
+
+const lines: string[] = [
+  render([['✉ LocalIMAP', 'c'], ['   '], ['● RUNNING', 'pill'], ['   up 2h 14m · 6 connection(s) · pid 4211', 'd'], ['             v0.1.0', 'd']]),
+  render([
+    [' 1 Dashboard ', 'tab-on'],
+    ['│', 'd'], [' 2 Accounts '], ['│', 'd'], [' 3 Connections '], ['│', 'd'], [' 4 Settings '],
+    ['│', 'd'], [' 5 Backup '], ['│', 'd'], [' 6 Logs '], ['│', 'd'], [' 7 Setup Guide'],
+  ]),
+  ...panels(
+    'Server',
+    'Endpoints',
+    [[['● Running', 'g']], kv('Uptime', '2h 14m'), kv('Process', 'pid 4211'), kv('Served', '38 connection(s)'), kv('At login', 'starts automatically')],
+    [
+      [['       Address           Security        State', 'd']],
+      [['IMAP   127.0.0.1:1143    none (local)    '], ['✓ listening', 'g']],
+      [['IMAPS  127.0.0.1:1993    SSL/TLS         '], ['disabled', 'd']],
+      [['SMTP   127.0.0.1:1025    sink (no relay) '], ['✓ listening', 'g']],
+    ],
+  ),
+  ...panels(
+    'Storage',
+    'Activity',
+    [kv('Accounts', '2'), kv('Folders', '41'), kv('Messages', '48,213'), kv('Size', '6.2 GB')],
+    [
+      [['●', 'g'], [' Apple Mail · personal  '], ['×5', 'd']],
+      [['●', 'g'], [' Thunderbird 128.0 · work  '], ['×1', 'd']],
+    ],
+  ),
+  render([
+    [' '], ['s', 'k'], [' stop  '], ['a', 'k'], [' add account  '], ['b', 'k'], [' backup all  '], ['g', 'k'],
+    [' setup guide  '], ['o', 'k'], [' open mail folder  '], ['?', 'k'], [' help  '], ['q', 'k'], [' quit'],
+  ]),
+];
+---
+
+<figure
+  class="term"
+  aria-label="The LocalIMAP terminal dashboard: server running, IMAP and SMTP listening on 127.0.0.1, two accounts with 48,213 messages, Apple Mail and Thunderbird connected."
+>
+  <div class="term-bar" aria-hidden="true">
+    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+    <span class="term-title">localimap</span>
+  </div>
+  <pre aria-hidden="true" set:html={lines.join('\n')} />
+</figure>

@@ -1,0 +1,19 @@
+{
+  "name": "localimap-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Website for LocalIMAP (localimap.com)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

@@ -18,3 +18,5 @@ First release.
 - Per-account ZIP backups (`localimap-<account>-<timestamp>-back.zip`) and
   restore with duplicate detection.
 - Rescan to import Maildir folders and files copied into the mail directory.
+- Website for localimap.com (Astro, Cloudflare Pages) with setup, backup and
+  migration guides.

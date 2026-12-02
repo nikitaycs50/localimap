@@ -1,0 +1,13 @@
+---
+interface Props {
+  cmd: string;
+  label?: string;
+  dark?: boolean;
+}
+const { cmd, label = 'Copy command to clipboard', dark = false } = Astro.props;
+---
+
+<div class:list={['copycmd', { dark }]}>
+  <code><span class="prompt" aria-hidden="true">$</span> {cmd}</code>
+  <button type="button" class="copybtn" data-copy={cmd} aria-label={label}>Copy</button>
+</div>

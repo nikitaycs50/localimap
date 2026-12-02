@@ -1,0 +1,83 @@
+---
+import Guide from '../../layouts/Guide.astro';
+import CopyCommand from '../../components/CopyCommand.astro';
+import { INSTALL } from '../../consts';
+
+const howto = [
+  { name: 'Install LocalIMAP', text: 'Install LocalIMAP, create an account and start the server.' },
+  { name: 'Add the old account and LocalIMAP to one mail client', text: 'Add your current provider and LocalIMAP (127.0.0.1, port 1143) to Apple Mail or Thunderbird.' },
+  { name: 'Copy everything from the old provider to LocalIMAP', text: 'Drag every folder from the old account onto LocalIMAP, then compare message counts.' },
+  { name: 'Make a ZIP backup', text: 'Run "localimap backup" so you have an archive before anything changes.' },
+  { name: 'Add the new provider and copy from LocalIMAP', text: 'Add the new account to the mail client and drag the folders from LocalIMAP into it.' },
+  { name: 'Switch over', text: 'Point your domain or contacts to the new address, then copy any mail that arrived in the meantime.' },
+];
+---
+
+<Guide slug="migrate-email-between-providers" howto={howto} totalTime="PT2H">
+  <p>
+    Switching from Gmail to iCloud, from Outlook.com to Fastmail, or from an internet provider's mailbox to anything
+    else usually means one thing: getting years of folders across without losing messages. Provider-to-provider import
+    tools exist, but they are one-shot, often only move the inbox, and give you no copy if something goes wrong.
+  </p>
+  <p>
+    This guide uses <strong>LocalIMAP</strong> as a staging server on your own computer: copy everything <em>off</em> the
+    old provider first, check it, then copy it <em>onto</em> the new one. At every point there's a complete copy you
+    control.
+  </p>
+
+  <h2>Why a staging server?</h2>
+  <ul>
+    <li><strong>Safety net.</strong> If the new provider rejects a large message or an upload stalls, nothing is lost: it's still in LocalIMAP.</li>
+    <li><strong>Any provider to any provider.</strong> Your mail client does the copying, so OAuth sign-ins, app passwords and Exchange accounts all work.</li>
+    <li><strong>Reorganize on the way.</strong> Rename, merge or drop folders in LocalIMAP before uploading to the new provider.</li>
+    <li><strong>Keep a permanent copy.</strong> After the move, LocalIMAP remains your offline archive.</li>
+  </ul>
+
+  <h2 id="step-1">1. Install LocalIMAP</h2>
+  <CopyCommand cmd={INSTALL.brew} />
+  <p>Run <code>localimap</code>, press <kbd>a</kbd> to create an account (e.g. <code>migration</code>) and <kbd>s</kbd> to start the server.</p>
+
+  <h2 id="step-2">2. Add the old account and LocalIMAP to one mail client</h2>
+  <p>
+    Apple Mail and Thunderbird are the most comfortable for this. Add your current account the usual way, then add
+    LocalIMAP as an IMAP account: server <code>127.0.0.1</code>, port <code>1143</code>, no encryption, your LocalIMAP
+    user name and password. See <a href="/guides/mail-client-setup/">mail client setup</a> for exact clicks.
+  </p>
+
+  <h2 id="step-3">3. Copy everything from the old provider to LocalIMAP</h2>
+  <p>
+    Let the old account finish downloading (in Apple Mail: <em>Mailbox → Synchronize</em>). Then drag each folder onto
+    the LocalIMAP account; hold <kbd>⌥ Option</kbd> in Apple Mail to copy rather than move. Subfolders, read and flagged
+    state and the original dates come along.
+  </p>
+  <p>
+    Compare the counts: the dashboard's <em>Accounts</em> tab shows messages per folder. Coming from Gmail? Read the
+    note about labels in <a href="/guides/backup-gmail-locally/">the Gmail guide</a>.
+  </p>
+
+  <h2 id="step-4">4. Make a ZIP backup</h2>
+  <CopyCommand cmd="localimap backup --account migration" />
+  <p>This writes <code>localimap-migration-YYYYMMDDHHMMSS-back.zip</code> with a progress bar. Keep it until the migration is long finished.</p>
+
+  <h2 id="step-5">5. Add the new provider and copy from LocalIMAP</h2>
+  <p>
+    Add the new account to the same mail client and drag folders from LocalIMAP into it. Large mailboxes can take a while,
+    and some providers limit how much you can upload per day; if copying slows down or stops, continue the next day.
+    Everything is waiting safely in LocalIMAP.
+  </p>
+
+  <h2 id="step-6">6. Switch over</h2>
+  <ul>
+    <li><strong>Own domain:</strong> change your domain's MX records to the new provider, as it instructs.</li>
+    <li><strong>Provider address</strong> (e.g. <code>@gmail.com</code>): set up forwarding or an auto-reply on the old account and tell your contacts.</li>
+    <li>After a few days, copy any mail that arrived at the old provider in the meantime: drag just the new messages through LocalIMAP again.</li>
+  </ul>
+
+  <h2>Tips for a smooth migration</h2>
+  <ul>
+    <li>Copy folder by folder rather than everything at once; it's easier to verify and to resume.</li>
+    <li>Sent mail is a folder too. Copy it into the new provider's <em>Sent</em> folder so your history stays together.</li>
+    <li>Turn on <em>Start at login</em> in LocalIMAP's settings so the staging server survives restarts during a long migration.</li>
+    <li>Your contacts and calendars are not email: export them separately from the old provider (usually as vCard and iCalendar files).</li>
+  </ul>
+</Guide>

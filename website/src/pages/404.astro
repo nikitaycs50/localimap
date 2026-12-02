@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { GUIDES } from '../consts';
+---
+
+<Base title="Page not found" description="This page doesn't exist." noindex>
+  <section class="section">
+    <div class="wrap narrow center">
+      <p class="eyebrow dark">404</p>
+      <h1>This message bounced.</h1>
+      <p class="lead">The page you're looking for doesn't exist or has moved.</p>
+      <div class="cta-row center">
+        <a class="btn btn-primary" href="/">Go to the home page</a>
+        <a class="btn btn-ghost" href="/guides/">Browse the guides</a>
+      </div>
+      <ul class="plain-list">
+        {GUIDES.map((g) => <li><a href={`/guides/${g.slug}/`}>{g.title}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>

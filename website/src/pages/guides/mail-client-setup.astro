@@ -1,0 +1,79 @@
+---
+import Guide from '../../layouts/Guide.astro';
+import CopyCommand from '../../components/CopyCommand.astro';
+---
+
+<Guide slug="mail-client-setup">
+  <p>
+    LocalIMAP is a standard IMAP server, so every mail client can use it. The dashboard's <em>Setup Guide</em> tab
+    (press <kbd>7</kbd>) shows these steps with your account name filled in, or print them in the terminal:
+  </p>
+  <CopyCommand cmd="localimap setup personal" />
+
+  <h2>The settings</h2>
+  <table>
+    <thead>
+      <tr><th scope="col"></th><th scope="col">Incoming (IMAP)</th><th scope="col">Outgoing (SMTP, optional)</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Server</th><td><code>127.0.0.1</code></td><td><code>127.0.0.1</code></td></tr>
+      <tr><th scope="row">Port</th><td><code>1143</code></td><td><code>1025</code></td></tr>
+      <tr><th scope="row">Security</th><td>None (or STARTTLS, or SSL on port <code>1993</code> with TLS enabled)</td><td>None</td></tr>
+      <tr><th scope="row">User name</th><td>your LocalIMAP account, e.g. <code>personal</code></td><td>same</td></tr>
+      <tr><th scope="row">Password</th><td>the account password</td><td>same</td></tr>
+      <tr><th scope="row">Authentication</th><td>Normal password</td><td>Normal password</td></tr>
+    </tbody>
+  </table>
+  <p>
+    The email address you enter is just a label; <code>personal@localhost</code> is fine. The outgoing server never sends
+    anything to the internet: it only exists for mail clients that insist on one.
+  </p>
+  <p>
+    <strong>Is "no encryption" safe?</strong> Yes, by default. LocalIMAP only listens on <code>127.0.0.1</code>, so the
+    connection never leaves your computer. If you open it to your network, enable TLS in <em>Settings</em> first.
+  </p>
+
+  <h2 id="apple-mail">Apple Mail (macOS)</h2>
+  <ol>
+    <li><em>Mail → Settings → Accounts → +</em>, choose <em>Other Mail Account…</em> and click Continue.</li>
+    <li>Enter any name, the email <code>personal@localhost</code> and your LocalIMAP password, then <em>Sign In</em>.</li>
+    <li>Mail can't verify the account automatically and shows more fields. Set <em>Account Type</em> to IMAP, both servers to <code>127.0.0.1</code> and the user name to <code>personal</code>, then <em>Sign In</em> and <em>Done</em>.</li>
+    <li>Open <em>Mail → Settings → Accounts → (new account) → Server Settings</em>. Untick <em>Automatically manage connection settings</em>, set port <code>1143</code> and untick <em>Use TLS/SSL</em>. Do the same for the outgoing server with port <code>1025</code>, then <em>Save</em>.</li>
+  </ol>
+
+  <h2 id="thunderbird">Thunderbird</h2>
+  <ol>
+    <li><em>☰ → Account Settings → Account Actions → Add Mail Account</em>.</li>
+    <li>Enter your name, <code>personal@localhost</code> and the password, then click <em>Configure manually</em>.</li>
+    <li>Incoming: IMAP, <code>127.0.0.1</code>, port <code>1143</code>, connection security <em>None</em>, authentication <em>Normal password</em>, user name <code>personal</code>.</li>
+    <li>Outgoing: SMTP, <code>127.0.0.1</code>, port <code>1025</code>, <em>None</em>, <em>Normal password</em>, <code>personal</code>.</li>
+    <li>Click <em>Re-test</em>, then <em>Done</em>, and confirm the "no encryption" warning: the connection stays on your computer.</li>
+  </ol>
+
+  <h2 id="outlook">Outlook for Mac</h2>
+  <ol>
+    <li><em>Outlook → Settings → Accounts → + → New Account</em>.</li>
+    <li>Enter <code>personal@localhost</code> and choose <em>IMAP/POP</em> as the provider.</li>
+    <li>Type IMAP, user name <code>personal</code>, incoming server <code>127.0.0.1</code> port <code>1143</code> with SSL unticked, outgoing server <code>127.0.0.1</code> port <code>1025</code>, same password, then <em>Add Account</em>.</li>
+  </ol>
+
+  <h2 id="other">Other clients</h2>
+  <p>
+    Evolution, Mailspring, Spark, Claws Mail, mutt and every other IMAP client work with the settings table above:
+    choose plain or no security and password authentication, or enable TLS in LocalIMAP and choose STARTTLS or SSL.
+  </p>
+
+  <h2 id="phone">Connecting a phone or another computer</h2>
+  <p>
+    In the dashboard's <em>Settings</em>, set <em>Listen on</em> to <code>0.0.0.0</code> and turn on <em>TLS encryption</em>.
+    Then use your computer's address (for example <code>yourmac.local</code>) as the server and SSL on port <code>1993</code>. Your device will ask you to trust LocalIMAP's self-signed certificate once.
+  </p>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>"Cannot connect":</strong> check the dashboard header says <em>RUNNING</em>, or run <code>localimap status</code>.</li>
+    <li><strong>Port already in use:</strong> the dashboard shows which port; pick another in <em>Settings</em> and update your mail client.</li>
+    <li><strong>Login fails:</strong> use the LocalIMAP user name (e.g. <code>personal</code>), not the email address. Reset it with <code>localimap account passwd personal</code>.</li>
+    <li><strong>Need details?</strong> Turn on <em>protocol trace</em> in Settings and watch the <em>Logs</em> tab (passwords are masked).</li>
+  </ul>
+</Guide>

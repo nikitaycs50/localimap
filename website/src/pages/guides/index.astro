@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE, GUIDES } from '../../consts';
+
+const title = 'Email backup and migration guides';
+const description =
+  'Step-by-step guides: back up Gmail locally, migrate email between providers, archive old accounts, and connect Apple Mail, Thunderbird or Outlook.';
+
+const schema = [
+  {
+    '@type': 'CollectionPage',
+    name: title,
+    description,
+    url: `${SITE.url}/guides/`,
+    hasPart: GUIDES.map((g) => ({ '@type': 'TechArticle', headline: g.title, url: `${SITE.url}/guides/${g.slug}/` })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE.url}/guides/` },
+    ],
+  },
+];
+---
+
+<Base title={title} description={description} schema={schema}>
+  <header class="guide-head">
+    <div class="wrap narrow">
+      <nav class="crumbs small" aria-label="Breadcrumb"><a href="/">Home</a></nav>
+      <h1>{title}</h1>
+      <p class="lead">Practical, provider-neutral instructions for keeping your email safe on your own computer.</p>
+    </div>
+  </header>
+  <section class="section tight">
+    <div class="wrap">
+      <div class="cards two">
+        {
+          GUIDES.map((g) => (
+            <a class="card guide-card" href={`/guides/${g.slug}/`}>
+              <h2 class="h3">{g.title}</h2>
+              <p>{g.description}</p>
+              <span class="more">Read the guide →</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

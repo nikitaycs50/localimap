@@ -1,0 +1,102 @@
+---
+import Guide from '../../layouts/Guide.astro';
+import CopyCommand from '../../components/CopyCommand.astro';
+import { INSTALL } from '../../consts';
+
+const howto = [
+  { name: 'Install LocalIMAP and create an account', text: 'Install LocalIMAP with Homebrew, open the dashboard with "localimap", press a to create an account and s to start the server.' },
+  { name: 'Add Gmail and LocalIMAP to the same mail client', text: 'In Apple Mail or Thunderbird, sign in to your Gmail account as usual, then add LocalIMAP as an IMAP account on 127.0.0.1 port 1143.' },
+  { name: 'Let Gmail download completely', text: 'Make sure the mail client has downloaded every message and attachment from Gmail before copying.' },
+  { name: 'Copy your labels to LocalIMAP', text: 'Copy individual labels to keep your structure, or copy [Gmail]/All Mail to get every message exactly once.' },
+  { name: 'Check the counts and make a ZIP backup', text: 'Compare message counts in the LocalIMAP dashboard, then press b to write a ZIP archive of the account.' },
+];
+---
+
+<Guide slug="backup-gmail-locally" howto={howto} totalTime="PT1H">
+  <p>
+    Google keeps your mail safe from disk failures, but not from everything else: a locked account, a policy strike, a
+    forgotten recovery phone, or an inactive account clean-up can all make years of email unreachable overnight. A
+    copy on your own computer protects you from all of these.
+  </p>
+  <p>
+    This guide copies Gmail (or Google Workspace) into <strong>LocalIMAP</strong>, a free IMAP server that runs on your
+    Mac or Linux PC. Unlike a one-off export, the copy stays <strong>browsable and searchable in your mail
+    client</strong>, keeps your labels as folders, and is stored as plain Maildir files you own.
+  </p>
+
+  <h2>Before you start</h2>
+  <ul>
+    <li>A Mac or Linux computer with enough free disk space for your mailbox (Gmail shows your usage at the bottom of the inbox).</li>
+    <li>A desktop mail client: Apple Mail or Thunderbird both work well and support Google sign-in.</li>
+    <li>For a work or school account: check your organization's policy before copying mail to a personal device.</li>
+  </ul>
+
+  <h2 id="step-1">1. Install LocalIMAP and create an account</h2>
+  <CopyCommand cmd={INSTALL.brew} />
+  <p>
+    Then run <code>localimap</code> to open the dashboard. Press <kbd>a</kbd> to create an account (for example <code>gmail-backup</code> with a password of your choice) and <kbd>s</kbd> to start the server. Turn on <em>Settings → Start at login</em> if you want it always available.
+  </p>
+
+  <h2 id="step-2">2. Add Gmail and LocalIMAP to the same mail client</h2>
+  <p>
+    If Gmail is not in your mail client yet, add it the normal way (<em>Google</em> account type in Apple Mail, or your
+    Gmail address in Thunderbird). Then add LocalIMAP as a second account with these settings:
+  </p>
+  <table>
+    <tbody>
+      <tr><th scope="row">Account type</th><td>IMAP</td></tr>
+      <tr><th scope="row">Server</th><td><code>127.0.0.1</code>, port <code>1143</code>, no encryption (traffic never leaves your computer)</td></tr>
+      <tr><th scope="row">User name / password</th><td>the LocalIMAP account you just created</td></tr>
+      <tr><th scope="row">Email address</th><td>anything, e.g. <code>gmail-backup@localhost</code></td></tr>
+    </tbody>
+  </table>
+  <p>Detailed, client-specific steps are in <a href="/guides/mail-client-setup/">Connect Apple Mail, Thunderbird or Outlook</a>.</p>
+
+  <h2 id="step-3">3. Let Gmail download completely</h2>
+  <p>Your mail client can only copy what it has downloaded. Before copying:</p>
+  <ul>
+    <li><strong>Apple Mail:</strong> in <em>Settings → Accounts → (Gmail) → Account Information</em>, set <em>Download Attachments</em> to <em>All</em>. Then select the account and choose <em>Mailbox → Synchronize</em>. Wait until the activity indicator stops.</li>
+    <li><strong>Thunderbird:</strong> in <em>Account Settings → Synchronization &amp; Storage</em>, enable <em>Keep messages for this account on this computer</em>, and choose to synchronize all messages regardless of age.</li>
+    <li><strong>Gmail settings:</strong> under <em>See all settings → Forwarding and POP/IMAP</em>, make sure <em>Folder size limits</em> is set to <em>Do not limit</em>, or large labels will appear truncated.</li>
+  </ul>
+
+  <h2 id="step-4">4. Copy your labels to LocalIMAP</h2>
+  <p>Gmail shows each label as an IMAP folder. A message with three labels appears in three folders, so pick one approach:</p>
+  <ul>
+    <li><strong>Keep your structure:</strong> drag individual labels (Inbox, Sent Mail, and your own labels) onto the LocalIMAP account. Messages with several labels are stored once per label.</li>
+    <li><strong>Every message exactly once:</strong> copy <code>[Gmail]/All Mail</code>. That's the smallest complete backup, but without label folders.</li>
+  </ul>
+  <p>
+    In Apple Mail, hold <kbd>⌥ Option</kbd> while dragging to <em>copy</em> instead of move. In Thunderbird, right-click a
+    folder and choose <em>Copy To → LocalIMAP</em>. For very large mailboxes, copy a few folders at a time.
+  </p>
+
+  <h2 id="step-5">5. Check the counts and make a ZIP backup</h2>
+  <p>
+    The <em>Accounts</em> tab in the LocalIMAP dashboard shows message counts and sizes per folder. Compare them with
+    Gmail. Then press <kbd>b</kbd> (or run the command below) to write a single archive you can keep on an external drive
+    or another cloud:
+  </p>
+  <CopyCommand cmd="localimap backup --account gmail-backup" />
+  <p>
+    You get <code>~/LocalIMAP Backups/localimap-gmail-backup-YYYYMMDDHHMMSS-back.zip</code>. To keep the backup current,
+    every few months sort a Gmail folder by date, select the messages that arrived since your last copy and drag
+    them into the matching LocalIMAP folder.
+  </p>
+
+  <h2>LocalIMAP vs. Google Takeout</h2>
+  <p>
+    <a href="https://takeout.google.com" rel="noopener">Google Takeout</a> exports your mail as one large <code>.mbox</code> file. It's a good one-time archive, but you have to import it into a program before you can read
+    it, labels become text headers, and updating it means a new full export. With LocalIMAP, the backup is a live
+    mail account: open it in any client, search it, reply from it, or move it to a new provider later. Using both is a
+    perfectly good belt-and-braces strategy.
+  </p>
+
+  <h2>Common questions</h2>
+  <h3>Does LocalIMAP need my Google password?</h3>
+  <p>No. Your mail client signs in to Google; LocalIMAP only receives the copied messages from the client.</p>
+  <h3>What about Google Workspace?</h3>
+  <p>It works exactly the same way, as long as IMAP access is allowed by your administrator.</p>
+  <h3>Will deleting mail in Gmail later delete it from my backup?</h3>
+  <p>No. The two accounts are independent. Only deleting messages inside the LocalIMAP account removes them there.</p>
+</Guide>

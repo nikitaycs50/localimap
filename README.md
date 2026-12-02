@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="https://localimap.com"><b>localimap.com</b></a> ·
   <a href="#install">Install</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#connect-your-mail-client">Connect a mail client</a> ·
@@ -323,6 +324,42 @@ sudo security add-trusted-cert -d -r trustRoot \
 
 `localimap regenerate-cert` creates a new certificate.
 
+## Upgrading
+
+```sh
+brew upgrade localimap && localimap restart     # Homebrew
+cargo install --path . --force && localimap restart   # from source
+```
+
+With a prebuilt binary, replace the `localimap` file and run `localimap restart`.
+Your mail, accounts and settings are kept. Making a backup first
+(`localimap backup`) never hurts.
+
+## Uninstalling
+
+1. **Stop the server and remove the login item:**
+
+   ```sh
+   localimap stop
+   localimap service uninstall        # if you enabled "Start at login"
+   brew services stop localimap       # if you used brew services
+   ```
+
+2. **Remove the program:** `brew uninstall localimap` (Homebrew), `cargo uninstall localimap`
+   (source), or delete the `localimap` binary.
+3. **Optional: delete your data.** This permanently removes all LocalIMAP mail, so
+   make a backup first if you might need it:
+
+   | | macOS | Linux |
+   |---|---|---|
+   | Data, mail, settings | `~/Library/Application Support/LocalIMAP/` | `~/.local/share/localimap/` |
+   | Backups | `~/LocalIMAP Backups/` | `~/LocalIMAP Backups/` |
+   | Login item | `~/Library/LaunchAgents/com.localimap.server.plist` | `~/.config/systemd/user/localimap.service` |
+
+   (`localimap service uninstall` already removes the login item.)
+
+Don't forget to remove the LocalIMAP account from your mail client too.
+
 ## Command reference
 
 ```
@@ -405,10 +442,29 @@ src/
   tui/             dashboard
 packaging/homebrew Homebrew formula
 assets/            logo (SVG sources + PNG exports)
+website/           localimap.com (Astro, deployed by Cloudflare Pages)
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/RELEASING.md](docs/RELEASING.md).
+The Rust server lives at the repository root; the website in `website/` is a
+separate Node project (see [website/README.md](website/README.md)):
+
+```sh
+cd website && npm install && npm run dev    # http://localhost:4774/
+```
+
+## Documentation
+
+| Document | What's in it |
+|---|---|
+| [README.md](README.md) | Install, use, migrate, back up, configure (this file) |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the server works: storage format, IMAP support, daemon, control socket |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Reporting client problems, development workflow, guidelines |
+| [SECURITY.md](SECURITY.md) | Security model and how to report a vulnerability |
+| [docs/RELEASING.md](docs/RELEASING.md) | Publishing: GitHub repos, Homebrew tap, release tags, website deployment |
+| [website/README.md](website/README.md) | The localimap.com site: structure, adding guides, SEO and launch checklist |
+| [assets/README.md](assets/README.md) | Logo files and where each is used |
+| [CHANGELOG.md](CHANGELOG.md) | Release notes |
 
 ## License
 
-[MIT](LICENSE) © LocalIMAP contributors
+[MIT](LICENSE) © 2026 [NikitaY.com](https://nikitay.com) · Made by NikitaY

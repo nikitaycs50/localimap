@@ -1,0 +1,373 @@
+---
+import Base from '../layouts/Base.astro';
+import CopyCommand from '../components/CopyCommand.astro';
+import TerminalDashboard from '../components/TerminalDashboard.astro';
+import { SITE, INSTALL, GUIDES } from '../consts';
+import { FAQ } from '../faq';
+
+const steps = [
+  {
+    title: 'Install and start LocalIMAP',
+    text: 'One Homebrew command. Open the dashboard with "localimap", press a to create an account and s to start the server. It keeps running in the background, and can start at login.',
+  },
+  {
+    title: 'Add it to your mail client',
+    text: 'Add a new IMAP account in Apple Mail, Thunderbird or Outlook: server 127.0.0.1, port 1143, your LocalIMAP user name and password. Press 7 in the dashboard for exact click-by-click steps.',
+  },
+  {
+    title: 'Drag folders into it',
+    text: 'Drag folders from Gmail, iCloud, Outlook.com or any other account onto LocalIMAP in the sidebar. Subfolders, read and flagged state and dates come along. Done: your mail now lives on your computer.',
+  },
+];
+
+const features = [
+  ['Works with any mail client', 'Standard IMAP4rev1 with IDLE push, MOVE, UIDPLUS, SPECIAL-USE and more. Apple Mail, Thunderbird, Outlook, mutt: if it speaks IMAP, it works.'],
+  ['Plain files, no lock-in', 'Every message is a file in the open Maildir format. Read it with other tools, copy it anywhere, back it up with Time Machine.'],
+  ['Private by default', 'Listens on 127.0.0.1 only. No cloud, no account, no telemetry. Optional TLS when you want to reach it from your network.'],
+  ['A dashboard you will enjoy', 'A keyboard-driven terminal UI to start and stop the server, add accounts, watch connections, change ports and make backups.'],
+  ['One-key ZIP backups', 'Back up any account to localimap-<account>-<timestamp>-back.zip with a progress bar, and restore it on any computer.'],
+  ['Multiple accounts', 'Keep "personal", "work" and "old-university" apart, each with its own login and folder tree.'],
+  ['Fast, written in Rust', 'A 5,000-message folder syncs its headers in about 25 ms. Copies thousands of messages per second. Tiny memory use.'],
+  ['Runs in the background', 'Starts at login through launchd, systemd or brew services. Quitting the dashboard never stops your server.'],
+];
+
+const comparison = [
+  ['Readable in your mail client', 'yes', 'no: import first', 'only that app', 'usually web only'],
+  ['Keeps folders, flags and dates', 'yes', 'partly', 'yes', 'yes'],
+  ['Move it to a new provider later', 'drag & drop', 'import tools', 'hard', 'export first'],
+  ['Mail stays on your computer', 'yes', 'yes', 'yes', 'no'],
+  ['Open file format', 'Maildir', 'mbox / pst', 'proprietary', 'varies'],
+  ['Cost', 'free', 'free', 'free', 'monthly fee'],
+];
+
+const schema = [
+  {
+    '@type': 'SoftwareApplication',
+    '@id': `${SITE.url}/#app`,
+    name: SITE.name,
+    description: SITE.description,
+    url: `${SITE.url}/`,
+    applicationCategory: 'UtilitiesApplication',
+    applicationSubCategory: 'Email backup and migration',
+    operatingSystem: 'macOS, Linux',
+    softwareVersion: SITE.version,
+    downloadUrl: SITE.releases,
+    installUrl: `${SITE.url}/#install`,
+    license: SITE.licenseUrl,
+    isAccessibleForFree: true,
+    image: `${SITE.url}/icon-512.png`,
+    screenshot: `${SITE.url}${SITE.ogImage}`,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    author: { '@id': `${SITE.url}/#author` },
+    publisher: { '@id': `${SITE.url}/#org` },
+    copyrightHolder: { '@id': `${SITE.url}/#author` },
+    copyrightYear: SITE.copyrightYear,
+    featureList: features.map(([t]) => t),
+  },
+  {
+    '@type': 'SoftwareSourceCode',
+    name: `${SITE.name} source code`,
+    codeRepository: SITE.repo,
+    programmingLanguage: 'Rust',
+    license: SITE.licenseUrl,
+    author: { '@id': `${SITE.url}/#author` },
+    targetProduct: { '@id': `${SITE.url}/#app` },
+  },
+  {
+    '@type': 'HowTo',
+    name: 'How to back up or migrate email with LocalIMAP',
+    description: 'Copy mail from any provider to a local IMAP server on your computer using the mail client you already have.',
+    tool: [{ '@type': 'HowToTool', name: 'LocalIMAP' }, { '@type': 'HowToTool', name: 'An IMAP mail client such as Apple Mail or Thunderbird' }],
+    step: steps.map((s, i) => ({
+      '@type': 'HowToStep',
+      position: i + 1,
+      name: s.title,
+      text: s.text,
+      url: `${SITE.url}/#step-${i + 1}`,
+    })),
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: FAQ.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<Base schema={schema}>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Free &amp; open source · macOS &amp; Linux</p>
+        <h1>Your own IMAP server, <span class="grad">right on your computer.</span></h1>
+        <p class="lead">
+          Back up and migrate email by dragging folders in the mail client you already use. Gmail, iCloud, Outlook or
+          any other provider: your mail ends up as plain files on your disk, and never touches anyone else's cloud.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#install">Install LocalIMAP</a>
+          <a class="btn btn-ghost-light" href={SITE.repo} rel="noopener">View on GitHub</a>
+        </div>
+        <CopyCommand cmd={INSTALL.brew} dark label="Copy the Homebrew install command" />
+        <ul class="trust">
+          <li>MIT licensed</li>
+          <li>Written in Rust</li>
+          <li>No account, no cloud</li>
+          <li>Maildir files you own</li>
+        </ul>
+      </div>
+      <div class="hero-visual">
+        <TerminalDashboard />
+      </div>
+    </div>
+  </section>
+
+  <!-- Compatibility strip -->
+  <section class="strip" aria-label="Compatibility">
+    <div class="wrap strip-grid">
+      <div>
+        <p class="strip-h">Copy mail from</p>
+        <ul class="chips">
+          <li>Gmail</li><li>Google Workspace</li><li>iCloud Mail</li><li>Outlook.com</li><li>Microsoft 365</li><li>Yahoo Mail</li><li>Fastmail</li><li>Any IMAP</li>
+        </ul>
+      </div>
+      <div>
+        <p class="strip-h">Using</p>
+        <ul class="chips">
+          <li>Apple Mail</li><li>Thunderbird</li><li>Outlook for Mac</li><li>Evolution</li><li>Mailspring</li><li>mutt</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Use cases -->
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section-h">One small server, three big jobs</h2>
+      <p class="section-sub">Email providers delete inactive accounts, lock you out, and change their terms. A copy on your own disk can't be taken away.</p>
+      <div class="cards three">
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">🗄️</div>
+          <h3>Back up your email</h3>
+          <p>Keep a complete, offline, searchable copy of Gmail, iCloud or Outlook mail that no provider can delete, lock or lose.</p>
+          <a href="/guides/backup-gmail-locally/">Back up Gmail locally →</a>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">🚚</div>
+          <h3>Migrate between providers</h3>
+          <p>Use LocalIMAP as a staging area: copy everything off the old provider first, then onto the new one, with a safety net in between.</p>
+          <a href="/guides/migrate-email-between-providers/">Migrate your email →</a>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">📦</div>
+          <h3>Archive old accounts</h3>
+          <p>Leaving a job, school or an old address? Keep every message readable in your mail client forever, long after the account is gone.</p>
+          <a href="/guides/archive-old-email-account/">Archive an old account →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section alt" id="how-it-works">
+    <div class="wrap">
+      <h2 class="section-h">How it works</h2>
+      <p class="section-sub">LocalIMAP is the destination. Your mail client does the copying, so it works with every provider, even those that need app passwords or OAuth.</p>
+
+      <div class="flow" role="img" aria-label="Your email provider syncs to your mail client, which copies folders to LocalIMAP on 127.0.0.1, which stores them as Maildir files and ZIP backups on your disk.">
+        <div class="flow-node"><strong>Gmail · iCloud · Outlook</strong><span>your current provider</span></div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-node"><strong>Your mail client</strong><span>drag &amp; drop folders</span></div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-node accent"><strong>LocalIMAP</strong><span>127.0.0.1:1143</span></div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-node"><strong>Your disk</strong><span>Maildir files + ZIP backups</span></div>
+      </div>
+
+      <ol class="steps">
+        {
+          steps.map((s, i) => (
+            <li id={`step-${i + 1}`}>
+              <span class="step-n">{i + 1}</span>
+              <div>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <h2 class="section-h">Everything a mail archive needs. Nothing it doesn't.</h2>
+      <div class="cards four">
+        {
+          features.map(([t, d]) => (
+            <article class="feature">
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison -->
+  <section class="section alt" id="compare">
+    <div class="wrap">
+      <h2 class="section-h">LocalIMAP vs. other ways to keep your mail</h2>
+      <p class="section-sub">Exports and "On My Mac" folders work, until you want to read, search or move that mail again.</p>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr">Feature</span></th>
+              <th scope="col" class="hl">LocalIMAP</th>
+              <th scope="col">.mbox / .pst export</th>
+              <th scope="col">Mail app local folders</th>
+              <th scope="col">Cloud backup service</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              comparison.map(([label, ...cells]) => (
+                <tr>
+                  <th scope="row">{label}</th>
+                  {cells.map((c, i) => (
+                    <td class={i === 0 ? 'hl' : ''}>{c}</td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Backups -->
+  <section class="section" id="backups">
+    <div class="wrap split">
+      <div>
+        <h2 class="section-h left">Backups of your backup, in one key</h2>
+        <p>
+          LocalIMAP writes one ZIP archive per account, with a live progress bar, message count and time remaining.
+          Archives contain standard Maildir files plus a manifest with folders, flags and dates, so they stay readable
+          without LocalIMAP.
+        </p>
+        <ul class="ticks">
+          <li>Press <kbd>b</kbd> on the dashboard, or run one command</li>
+          <li>Restore on the same or another computer</li>
+          <li>Restores skip messages that already exist, so they're safe to repeat</li>
+          <li>Schedule it with cron or launchd for nightly backups</li>
+        </ul>
+      </div>
+      <div class="code-card">
+        <pre><code><span class="d"># back up every account</span>
+$ localimap backup
+  <span class="g">███████████████████████</span><span class="d">░░░░░░░</span>  78%  37604/48213 msgs  4.8 GB/6.2 GB  Archive/2019
+
+<span class="d"># the result</span>
+~/LocalIMAP Backups/localimap-personal-20261202093015-back.zip
+
+<span class="d"># restore anywhere</span>
+$ localimap restore localimap-personal-20261202093015-back.zip</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Install -->
+  <section class="section alt" id="install">
+    <div class="wrap">
+      <h2 class="section-h">Install in a minute</h2>
+      <p class="section-sub">macOS (Apple Silicon or Intel) and Linux (x86_64 or ARM64). Version {SITE.version}.</p>
+      <div class="cards three">
+        <article class="card install">
+          <h3>Homebrew <span class="badge">recommended</span></h3>
+          <p>macOS and Linux. Updates with <code>brew upgrade</code>.</p>
+          <CopyCommand cmd={INSTALL.brew} label="Copy the Homebrew install command" />
+          <CopyCommand cmd="brew services start localimap" label="Copy the start-at-login command" />
+        </article>
+        <article class="card install">
+          <h3>Prebuilt binary</h3>
+          <p>Download the archive for your platform, unpack it and put <code>localimap</code> on your <code>PATH</code>.</p>
+          <a class="btn btn-ghost" href={SITE.releases} rel="noopener">Download from GitHub Releases</a>
+        </article>
+        <article class="card install">
+          <h3>From source</h3>
+          <p>Needs <a href="https://rustup.rs" rel="noopener">Rust</a> 1.80 or newer.</p>
+          <CopyCommand cmd={INSTALL.cargo} label="Copy the cargo install command" />
+        </article>
+      </div>
+      <div class="quickstart">
+        <h3>Then</h3>
+        <pre><code>$ localimap                     <span class="d"># open the dashboard: a = add account, s = start, 7 = setup guide</span>
+$ localimap account add personal  <span class="d"># or do it from the command line</span>
+$ localimap start
+$ localimap setup personal        <span class="d"># prints the settings for your mail client</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guides -->
+  <section class="section" id="guides">
+    <div class="wrap">
+      <h2 class="section-h">Step-by-step guides</h2>
+      <div class="cards four">
+        {
+          GUIDES.map((g) => (
+            <a class="card guide-card" href={`/guides/${g.slug}/`}>
+              <h3>{g.title}</h3>
+              <p>{g.description}</p>
+              <span class="more">Read the guide →</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section alt" id="faq">
+    <div class="wrap narrow">
+      <h2 class="section-h">Frequently asked questions</h2>
+      <div class="faq">
+        {
+          FAQ.map((f, i) => (
+            <details open={i === 0}>
+              <summary>
+                <h3>{f.q}</h3>
+              </summary>
+              <p>{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+      <p class="faq-contact">
+        Another question? <a href="/contact/">Get in touch</a> or <a href={SITE.issues} rel="noopener">open an issue on GitHub</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="cta-final">
+    <div class="wrap narrow center">
+      <h2>Own your email archive.</h2>
+      <p class="lead">Free, open source, and running on your computer in about a minute.</p>
+      <CopyCommand cmd={INSTALL.brew} dark label="Copy the Homebrew install command" />
+      <div class="cta-row center">
+        <a class="btn btn-primary" href={SITE.repo} rel="noopener">Star on GitHub</a>
+        <a class="btn btn-ghost-light" href="/guides/">Read the guides</a>
+      </div>
+    </div>
+  </section>
+</Base>

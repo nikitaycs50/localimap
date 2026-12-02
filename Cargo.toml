@@ -4,9 +4,13 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.80"
 description = "A local IMAP server for backing up and migrating mail with any mail client"
+authors = ["NikitaY (https://nikitay.com)"]
 license = "MIT"
 readme = "README.md"
 repository = "https://github.com/nikitaycs50/localimap"
+homepage = "https://localimap.com"
+# Keep the crate package lean: the website and design sources live in the same repo.
+exclude = ["website/", "assets/", ".github/", "packaging/", "docs/", "tests/"]
 keywords = ["imap", "mail", "backup", "migration", "maildir"]
 categories = ["email", "command-line-utilities"]
 

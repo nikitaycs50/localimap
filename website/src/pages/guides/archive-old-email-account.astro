@@ -1,0 +1,62 @@
+---
+import Guide from '../../layouts/Guide.astro';
+import CopyCommand from '../../components/CopyCommand.astro';
+import { INSTALL } from '../../consts';
+
+const howto = [
+  { name: 'Create an archive account in LocalIMAP', text: 'Install LocalIMAP and create a dedicated account named after the address you are retiring.' },
+  { name: 'Copy every folder before the account closes', text: 'Add the old account and LocalIMAP to your mail client and copy all folders, including Sent.' },
+  { name: 'Verify and back up to a ZIP file', text: 'Compare message counts, then run "localimap backup" and store the archive on a second drive.' },
+  { name: 'Remove the old account from your mail client', text: 'Once verified, remove the old account. The archive stays readable in LocalIMAP.' },
+];
+---
+
+<Guide slug="archive-old-email-account" howto={howto} totalTime="PT1H">
+  <p>
+    Email addresses die all the time: you change jobs, graduate, cancel an internet plan whose provider gave you the
+    address, or close a business. Once the account is gone, so is everything in it: receipts, contracts, photos, and
+    conversations you will want to find again in ten years.
+  </p>
+  <p>
+    With <strong>LocalIMAP</strong> you can keep that mailbox as a <strong>read-anytime archive</strong> in the mail
+    client you already use, stored as plain files on your own disk, without paying for the old account.
+  </p>
+
+  <h2 id="step-1">1. Create an archive account in LocalIMAP</h2>
+  <CopyCommand cmd={INSTALL.brew} />
+  <p>
+    Open the dashboard with <code>localimap</code> and press <kbd>a</kbd>. Name the account after the address you're
+    retiring, for example <code>university</code> or <code>old-isp</code>. LocalIMAP supports any number of accounts,
+    each with its own folders and password, so archives never mix.
+  </p>
+
+  <h2 id="step-2">2. Copy every folder before the account closes</h2>
+  <p>
+    Add both the old account and the LocalIMAP account to your mail client (<a href="/guides/mail-client-setup/">setup
+    steps</a>). Make sure the old account has downloaded everything, then drag each folder onto LocalIMAP. Don't
+    forget <strong>Sent</strong>: half of most conversations is there.
+  </p>
+  <p>
+    Leaving an employer or school? Check what you're allowed to keep: personal mail is usually fine, confidential
+    business data usually isn't. Do this <em>before</em> your last day; access often ends immediately.
+  </p>
+
+  <h2 id="step-3">3. Verify and back up to a ZIP file</h2>
+  <p>Check the message counts in the <em>Accounts</em> tab, then create an archive:</p>
+  <CopyCommand cmd="localimap backup --account university" />
+  <p>
+    Copy the resulting <code>localimap-university-YYYYMMDDHHMMSS-back.zip</code> to an external drive or a second cloud.
+    It contains standard Maildir files, so it stays readable even without LocalIMAP, and <code>localimap restore</code> brings it back on any computer.
+  </p>
+
+  <h2 id="step-4">4. Remove the old account from your mail client</h2>
+  <p>
+    Once you've verified the copy, remove the old account from your mail client. The archive account stays, so you can
+    search it alongside your current mail whenever you need something.
+  </p>
+
+  <h2>Where the archive lives</h2>
+  <p>
+    On macOS everything is in <code>~/Library/Application Support/LocalIMAP/</code>, on Linux in <code>~/.local/share/localimap/</code>. Time Machine and other file backups include it automatically; run <code>localimap paths</code> to see the exact locations.
+  </p>
+</Guide>

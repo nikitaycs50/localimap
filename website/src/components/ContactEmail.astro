@@ -1,0 +1,41 @@
+---
+// Shows a "Show email address" button. The address itself is never in the
+// HTML or in this repository as plain text: only an XOR + base64 encoded form
+// is shipped, and it's decoded in the browser when a visitor clicks.
+// See website/README.md ("Contact email") to change the address.
+import { CONTACT } from '../consts';
+
+interface Props {
+  label?: string;
+}
+const { label = 'Show email address' } = Astro.props;
+---
+
+<span class="contact-email">
+  <button type="button" class="contact-reveal" data-e={CONTACT.encoded} data-k={CONTACT.key}>
+    {label}
+  </button>
+</span>
+
+<script>
+  function decode(encoded: string, key: string): string {
+    const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes.map((b, i) => b ^ key.charCodeAt(i % key.length)));
+  }
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('.contact-reveal')) {
+    btn.addEventListener(
+      'click',
+      () => {
+        const address = decode(btn.dataset.e ?? '', btn.dataset.k ?? '');
+        const link = document.createElement('a');
+        link.href = `mailto:${address}`;
+        link.textContent = address;
+        link.className = 'contact-link';
+        btn.replaceWith(link);
+        link.focus();
+      },
+      { once: true },
+    );
+  }
+</script>

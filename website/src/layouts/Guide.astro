@@ -1,0 +1,96 @@
+---
+import Base from './Base.astro';
+import CopyCommand from '../components/CopyCommand.astro';
+import { SITE, GUIDES, INSTALL } from '../consts';
+
+interface Props {
+  slug: string;
+  /** Optional HowTo steps (name + text) for structured data. */
+  howto?: { name: string; text: string }[];
+  /** Estimated total time as an ISO 8601 duration, e.g. PT30M. */
+  totalTime?: string;
+}
+
+const { slug, howto, totalTime } = Astro.props;
+const guide = GUIDES.find((g) => g.slug === slug)!;
+const url = `${SITE.url}/guides/${slug}/`;
+const others = GUIDES.filter((g) => g.slug !== slug);
+
+const schema: Record<string, unknown>[] = [
+  {
+    '@type': 'TechArticle',
+    '@id': `${url}#article`,
+    headline: guide.title,
+    description: guide.description,
+    url,
+    mainEntityOfPage: url,
+    image: `${SITE.url}${SITE.ogImage}`,
+    datePublished: SITE.updated,
+    dateModified: SITE.updated,
+    inLanguage: 'en',
+    author: { '@id': `${SITE.url}/#author` },
+    publisher: { '@id': `${SITE.url}/#org` },
+    about: { '@type': 'SoftwareApplication', name: SITE.name, url: `${SITE.url}/` },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE.url}/guides/` },
+      { '@type': 'ListItem', position: 3, name: guide.short, item: url },
+    ],
+  },
+];
+if (howto) {
+  schema.push({
+    '@type': 'HowTo',
+    name: guide.title,
+    description: guide.description,
+    ...(totalTime ? { totalTime } : {}),
+    tool: [{ '@type': 'HowToTool', name: 'LocalIMAP' }],
+    step: howto.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.name, text: s.text, url: `${url}#step-${i + 1}` })),
+  });
+}
+---
+
+<Base title={guide.title} description={guide.description} schema={schema} type="article">
+  <article class="guide">
+    <header class="guide-head">
+      <div class="wrap narrow">
+        <nav class="crumbs small" aria-label="Breadcrumb">
+          <a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/guides/">Guides</a>
+        </nav>
+        <h1>{guide.title}</h1>
+        <p class="lead">{guide.description}</p>
+        <p class="small muted">Updated <time datetime={SITE.updated}>December 2, 2026</time> · LocalIMAP {SITE.version}</p>
+      </div>
+    </header>
+    <div class="wrap narrow prose">
+      <slot />
+
+      <aside class="callout">
+        <h2>Get LocalIMAP</h2>
+        <p>Free and open source for macOS and Linux.</p>
+        <CopyCommand cmd={INSTALL.brew} label="Copy the Homebrew install command" />
+        <p class="small">Or download a binary from <a href={SITE.releases} rel="noopener">GitHub Releases</a>.</p>
+      </aside>
+    </div>
+  </article>
+
+  <section class="section alt">
+    <div class="wrap">
+      <h2 class="section-h">More guides</h2>
+      <div class="cards three">
+        {
+          others.map((g) => (
+            <a class="card guide-card" href={`/guides/${g.slug}/`}>
+              <h3>{g.title}</h3>
+              <p>{g.description}</p>
+              <span class="more">Read the guide →</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

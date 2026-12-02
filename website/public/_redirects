@@ -1,0 +1,22 @@
+# Cloudflare Pages redirects
+# https://developers.cloudflare.com/pages/configuration/redirects/
+#
+# All pages live at URLs ending in "/" (Cloudflare Pages already 308-redirects
+# /guides/foo to /guides/foo/). Short links are listed with and without "/".
+
+/github       https://github.com/nikitaycs50/localimap 302
+/github/      https://github.com/nikitaycs50/localimap 302
+/download     https://github.com/nikitaycs50/localimap/releases/latest 302
+/download/    https://github.com/nikitaycs50/localimap/releases/latest 302
+/releases     https://github.com/nikitaycs50/localimap/releases 302
+/releases/    https://github.com/nikitaycs50/localimap/releases 302
+/issues       https://github.com/nikitaycs50/localimap/issues 302
+/issues/      https://github.com/nikitaycs50/localimap/issues 302
+/backup       /guides/backup-gmail-locally/ 301
+/backup/      /guides/backup-gmail-locally/ 301
+/migrate      /guides/migrate-email-between-providers/ 301
+/migrate/     /guides/migrate-email-between-providers/ 301
+/setup        /guides/mail-client-setup/ 301
+/setup/       /guides/mail-client-setup/ 301
+/contacts     /contact/ 301
+/contacts/    /contact/ 301

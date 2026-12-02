@@ -17,7 +17,7 @@ sha() {
 cat <<RUBY
 class Localimap < Formula
   desc "Local IMAP server for backing up and migrating mail with any mail client"
-  homepage "https://github.com/${REPO}"
+  homepage "https://localimap.com"
   version "${VERSION}"
   license "MIT"
 

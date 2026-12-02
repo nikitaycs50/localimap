@@ -26,6 +26,21 @@ cargo build --release && tests/run_e2e.sh target/release/localimap
 Use `LOCALIMAP_HOME=/tmp/something` to run an isolated instance that doesn't
 touch your real data.
 
+### Website
+
+The site for localimap.com lives in `website/` (Astro, static). It is
+independent of the Rust code:
+
+```sh
+cd website
+npm install
+npm run dev        # http://localhost:4774/
+npm run build      # must pass before merging; CI runs it for website/ changes
+```
+
+Keep page URLs ending in `/`, and keep claims on the site in line with what
+the app actually does. See [website/README.md](website/README.md).
+
 Guidelines:
 
 - Keep the IMAP behaviour RFC 3501 compliant; add a unit test in

@@ -1,0 +1,48 @@
+---
+import Logo from './Logo.astro';
+import { SITE, GUIDES } from '../consts';
+const now = new Date().getFullYear();
+const years = now > SITE.copyrightYear ? `${SITE.copyrightYear}–${now}` : `${SITE.copyrightYear}`;
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="/"><Logo size={26} id="li-bg-footer" /><span>LocalIMAP</span></a>
+      <p class="muted small">
+        A free, open-source IMAP server for backing up and migrating email on your own computer.
+      </p>
+    </div>
+    <div>
+      <h2 class="footer-h">Guides</h2>
+      <ul>
+        {GUIDES.map((g) => <li><a href={`/guides/${g.slug}/`}>{g.short}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2 class="footer-h">Project</h2>
+      <ul>
+        <li><a href={SITE.repo} rel="noopener">Source code</a></li>
+        <li><a href={SITE.releases} rel="noopener">Releases</a></li>
+        <li><a href={SITE.issues} rel="noopener">Report an issue</a></li>
+        <li><a href={SITE.licenseUrl} rel="noopener">MIT license</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="footer-h">Learn</h2>
+      <ul>
+        <li><a href="/#how-it-works">How it works</a></li>
+        <li><a href="/#install">Install</a></li>
+        <li><a href="/#backups">Backups</a></li>
+        <li><a href="/#faq">FAQ</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-bottom small muted">
+    <span>
+      Made by {SITE.author} · © <a href={SITE.authorUrl} rel="author">NikitaY.com</a>, {years} · MIT licensed
+    </span>
+    <span>Not affiliated with Google, Apple or Microsoft. Product names are used only to describe compatibility.</span>
+  </div>
+</footer>

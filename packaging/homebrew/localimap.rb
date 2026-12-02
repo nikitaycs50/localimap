@@ -1,6 +1,6 @@
 class Localimap < Formula
   desc "Local IMAP server for backing up and migrating mail with any mail client"
-  homepage "https://github.com/nikitaycs50/localimap"
+  homepage "https://localimap.com"
   version "0.1.0"
   license "MIT"
 

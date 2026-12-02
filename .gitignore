@@ -4,3 +4,11 @@
 .DS_Store
 # local test instances
 /tmp/
+
+# website (Astro)
+/website/node_modules/
+/website/dist/
+/website/.astro/
+/website/.wrangler/
+.env
+.env.*
