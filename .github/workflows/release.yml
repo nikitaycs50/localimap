@@ -88,5 +88,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Formula/localimap.rb
+          # Nothing to do when re-running a release whose formula is already published.
+          if git diff --cached --quiet; then echo "Formula unchanged"; exit 0; fi
           git commit -m "localimap ${GITHUB_REF_NAME#v}"
-          git push
+          # Explicit branch: also works when the tap repository is still empty.
+          git push origin HEAD:main
